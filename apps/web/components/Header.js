@@ -1,17 +1,36 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { t, href } from '@/lib/i18n';
 
 export default function Header({ lang }) {
   const d = t(lang);
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState('dark');
   const pathname = usePathname() || '/';
-  const other = lang === 'bn' ? 'en' : 'bn';
-  let base = pathname;
-  if (other === 'bn') base = pathname === '/en' ? '/' : pathname.replace(/^\/en/, '') || '/';
-  else base = pathname === '/' ? '' : pathname;
-  const switchHref = other === 'en' ? '/en' + (base === '/' ? '' : base) : base === '' ? '/' : base;
+
+  // Keep <html lang> in sync with the page language.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  // Read the saved theme after mount.
+  useEffect(() => {
+    const saved = document.documentElement.getAttribute('data-theme');
+    setTheme(saved === 'light' ? 'light' : 'dark');
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('tikadar-theme', next); } catch { /* ignore */ }
+  }
+
+  // Language-neutral path (no /en prefix).
+  const neutral = lang === 'en' ? (pathname.replace(/^\/en/, '') || '/') : pathname;
+  const bnHref = neutral;
+  const enHref = '/en' + (neutral === '/' ? '' : neutral);
 
   const links = [
     [href(lang, '/'), d.nav_home],
@@ -37,7 +56,20 @@ export default function Header({ lang }) {
           ))}
         </nav>
         <div className="hdr-right">
-          <a className="lang-btn" href={switchHref} hrefLang={other} lang={other}>{d.lang_switch}</a>
+          <a className="btn sm primary" href={href(lang, '/search')}>{d.search_btn}</a>
+          <div className="lang-seg" role="group" aria-label="Language">
+            <a href={bnHref} hrefLang="bn" lang="bn" className={lang === 'bn' ? 'on' : ''} aria-current={lang === 'bn' ? 'true' : undefined}>বাংলা</a>
+            <a href={enHref} hrefLang="en" lang="en" className={lang === 'en' ? 'on' : ''} aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            {theme === 'dark' ? '☀' : '☾'}
+          </button>
           <button
             type="button"
             className="btn sm nav-toggle"

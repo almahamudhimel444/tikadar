@@ -48,6 +48,7 @@ export default async function PricesView({ lang, districtSlug, materialSlug, que
         {material ? (<><span>/</span><span>{pick(lang, material, 'name')}</span></>) : null}
       </nav>
       <h1 style={{ fontSize: 'clamp(24px, 3.4vw, 34px)', marginTop: 12 }}>{title}</h1>
+      {district ? <p className="small" style={{ margin: '6px 0 0' }}>📍 {pick(lang, district, 'division')} {d.division_label}</p> : null}
       <p className="muted" style={{ margin: '8px 0 14px', maxWidth: 720 }}>{d.compare_sub}</p>
 
       <CompareFilters

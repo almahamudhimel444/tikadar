@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { apiPost } from '@/lib/api';
-import { t as dict, pick, href } from '@/lib/i18n';
+import { t as dict, pick, href, groupByDivision } from '@/lib/i18n';
 import { money, niceDate } from '@/lib/format';
 
 export default function BookingForm({ lang, provider, categories, services, districts, defaultDistrict }) {
@@ -124,7 +124,11 @@ export default function BookingForm({ lang, provider, categories, services, dist
         <div className="field">
           <label htmlFor="bf-dist">{d.search_district} *</label>
           <select id="bf-dist" className="select" value={form.district_slug} onChange={(e) => setForm((f) => ({ ...f, district_slug: e.target.value, area_slug: '' }))}>
-            {districts.map((x) => <option key={x.slug} value={x.slug}>{pick(lang, x, 'name')}</option>)}
+            {groupByDivision(districts).map((g) => (
+              <optgroup key={g.key} label={pick(lang, g, 'division')}>
+                {g.districts.map((x) => <option key={x.slug} value={x.slug}>{pick(lang, x, 'name')}</option>)}
+              </optgroup>
+            ))}
           </select>
           {errors.district_slug ? <span className="err">{d.err_server}</span> : null}
         </div>

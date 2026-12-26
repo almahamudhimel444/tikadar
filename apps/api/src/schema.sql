@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS districts (
   slug TEXT NOT NULL UNIQUE,
   name_bn TEXT NOT NULL,
   name_en TEXT NOT NULL,
+  division_bn TEXT NOT NULL DEFAULT '',
+  division_en TEXT NOT NULL DEFAULT '',
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 

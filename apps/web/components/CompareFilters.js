@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { t as dict, pick, href } from '@/lib/i18n';
+import { t as dict, pick, href, groupByDivision } from '@/lib/i18n';
 
 export default function CompareFilters({ lang, materials, districts, material = '', district = '', area = '', fixedMaterial = false }) {
   const d = dict(lang);
@@ -42,7 +42,11 @@ export default function CompareFilters({ lang, materials, districts, material = 
         <label htmlFor="cf-dist">{d.search_district}</label>
         <select id="cf-dist" className="select" value={district} onChange={(e) => go({ district: e.target.value, area: '' })}>
           <option value="">{d.all_districts}</option>
-          {districts.map((x) => <option key={x.slug} value={x.slug}>{pick(lang, x, 'name')}</option>)}
+          {groupByDivision(districts).map((g) => (
+            <optgroup key={g.key} label={pick(lang, g, 'division')}>
+              {g.districts.map((x) => <option key={x.slug} value={x.slug}>{pick(lang, x, 'name')}</option>)}
+            </optgroup>
+          ))}
         </select>
       </div>
       <div className="field">

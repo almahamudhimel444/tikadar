@@ -146,10 +146,11 @@ export function PriceTable({ rows, lang, showArea = false, rank = false, showTot
   );
 }
 
-export function SectionHead({ title, sub, moreHref, moreLabel }) {
+export function SectionHead({ kicker, title, sub, moreHref, moreLabel }) {
   return (
     <div className="section-head">
       <div>
+        {kicker ? <span className="kicker">{kicker}</span> : null}
         <h2>{title}</h2>
         {sub ? <p>{sub}</p> : null}
       </div>

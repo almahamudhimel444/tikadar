@@ -54,10 +54,11 @@ const PROVIDER_SELECT = `
 
 // ---------- locations ----------
 app.get('/public/locations', (c) => {
-  const districts = all('SELECT id, slug, name_bn, name_en FROM districts ORDER BY sort_order');
+  const districts = all('SELECT id, slug, name_bn, name_en, division_bn, division_en FROM districts ORDER BY sort_order');
   const areas = all('SELECT id, district_id, slug, name_bn, name_en FROM areas ORDER BY rowid');
   const data = districts.map((d) => ({
     slug: d.slug, name_bn: d.name_bn, name_en: d.name_en,
+    division_bn: d.division_bn, division_en: d.division_en,
     areas: areas.filter((a) => a.district_id === d.id).map((a) => ({ slug: a.slug, name_bn: a.name_bn, name_en: a.name_en })),
   }));
   return ok(c, data);

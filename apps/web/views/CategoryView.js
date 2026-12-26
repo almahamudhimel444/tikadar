@@ -42,6 +42,7 @@ export default async function CategoryView({ lang, districtSlug, categorySlug, q
 
       <div style={{ marginTop: 12 }}>
         <h1 style={{ fontSize: 'clamp(24px, 3.4vw, 34px)' }}>{category.icon} {title}</h1>
+        <p className="small" style={{ margin: '6px 0 0' }}>📍 {pick(lang, district, 'division')} {d.division_label}</p>
         <p className="muted" style={{ margin: '8px 0 0', maxWidth: 700 }}>
           {isMaterial ? d.price_list_sub : d.cats_sub}
         </p>

@@ -1,5 +1,7 @@
 // Demo seed. Every row is flagged is_demo = 1 and must never reach production.
 import { rmSync } from 'node:fs';
+import { BD_DISTRICTS } from './bd-districts.js';
+import { BD_AREAS } from './bd-areas.js';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,36 +40,17 @@ for (const [k, v] of Object.entries(settings)) {
 }
 
 // ---------- geography ----------
-const districts = [
-  { slug: 'rajshahi', bn: 'রাজশাহী', en: 'Rajshahi' },
-  { slug: 'dhaka', bn: 'ঢাকা', en: 'Dhaka' },
-  { slug: 'khulna', bn: 'খুলনা', en: 'Khulna' },
-  { slug: 'chattogram', bn: 'চট্টগ্রাম', en: 'Chattogram' },
-];
+// All 64 districts of Bangladesh, with their division.
+const districts = BD_DISTRICTS;
 const districtId = {};
 districts.forEach((d, i) => {
   const did = id();
   districtId[d.slug] = did;
-  run('INSERT INTO districts (id, slug, name_bn, name_en, sort_order) VALUES (?,?,?,?,?)', did, d.slug, d.bn, d.en, i);
+  run('INSERT INTO districts (id, slug, name_bn, name_en, division_bn, division_en, sort_order) VALUES (?,?,?,?,?,?,?)', did, d.slug, d.bn, d.en, d.division_bn, d.division_en, i);
 });
 
-const areaRows = {
-  rajshahi: [
-    ['boalia', 'বোয়ালিয়া', 'Boalia'],
-    ['rajpara', 'রাজপাড়া', 'Rajpara'],
-    ['motihar', 'মতিহার', 'Motihar'],
-    ['shah-makhdum', 'শাহ মখদুম', 'Shah Makhdum'],
-    ['paba', 'পবা', 'Paba'],
-    ['godagari', 'গোদাগাড়ী', 'Godagari'],
-  ],
-  dhaka: [
-    ['dhanmondi', 'ধানমন্ডি', 'Dhanmondi'],
-    ['mirpur', 'মিরপুর', 'Mirpur'],
-    ['uttara', 'উত্তরা', 'Uttara'],
-  ],
-  khulna: [['sonadanga', 'সোনাডাঙ্গা', 'Sonadanga']],
-  chattogram: [['panchlaish', 'পাঁচলাইশ', 'Panchlaish']],
-};
+// Upazila and thana areas for every district, from the owner-supplied list.
+const areaRows = BD_AREAS;
 const areaId = {};
 for (const [dslug, rows] of Object.entries(areaRows)) {
   for (const [aslug, bn, en] of rows) {

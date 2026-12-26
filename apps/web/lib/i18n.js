@@ -19,6 +19,7 @@ export const DICT = {
     search_ph: 'যেমন: AC সার্ভিস, টাইলস, রড, ইলেকট্রিশিয়ান',
     search_district: 'জেলা',
     all_districts: 'সব জেলা',
+    division_label: 'বিভাগ',
     search_btn: 'খুঁজুন',
     launch_note: 'এখন চালু: রাজশাহী · ৫টি ক্যাটাগরি',
     cats_title: 'কোন কাজের জন্য লোক দরকার?',
@@ -167,6 +168,7 @@ export const DICT = {
     search_ph: 'e.g. AC service, tiles, rod, electrician',
     search_district: 'District',
     all_districts: 'All districts',
+    division_label: 'Division',
     search_btn: 'Search',
     launch_note: 'Live now: Rajshahi · 5 categories',
     cats_title: 'What work do you need done?',
@@ -317,4 +319,19 @@ export function href(lang, path = '/') {
 
 export function otherLang(lang) {
   return lang === 'bn' ? 'en' : 'bn';
+}
+
+// Group districts by division, keeping the order of first appearance.
+export function groupByDivision(districts = []) {
+  const groups = [];
+  for (const x of districts) {
+    const key = x.division_en || '';
+    let g = groups.find((v) => v.key === key);
+    if (!g) {
+      g = { key, division_bn: x.division_bn || '', division_en: key, districts: [] };
+      groups.push(g);
+    }
+    g.districts.push(x);
+  }
+  return groups;
 }
