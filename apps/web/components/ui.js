@@ -60,47 +60,56 @@ function unitText(row, lang) {
   return lang === 'bn' ? row.unit_bn : row.unit_en;
 }
 
+function PhoneIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+    </svg>
+  );
+}
+
 // Material price table. An expired price never displays a number.
 export function PriceTable({ rows, lang, showArea = false, rank = false, showTotal = false }) {
   const d = dict(lang);
   if (!rows.length) return <div className="empty">{d.providers_none}</div>;
   return (
-    <div className="table-wrap">
+    <div className="table-wrap price-table">
       <table>
         <thead>
           <tr>
-            {rank && <th>#</th>}
+            {rank && <th className="col-rank">#</th>}
             <th>{d.material}</th>
             <th>{d.seller}</th>
             <th>{d.price}</th>
             {showTotal && <th>{d.delivered_total}</th>}
             <th>{d.last_updated}</th>
-            <th></th>
+            <th className="col-actions" aria-label="Actions"></th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => {
-            const wa = `https://wa.me/88${r.provider.phone || ''}`;
             return (
               <tr key={r.id}>
                 {rank && (
-                  <td>
+                  <td className="col-rank">
                     <span className={`rank${r.is_current && r.rank === 1 ? ' first' : ''}`}>
                       {lang === 'bn' ? toBnDigits(i + 1) : i + 1}
                     </span>
                   </td>
                 )}
                 <td>
-                  <b>{pick(lang, r.material, 'name')}</b>
+                  <div className="cell-title">{pick(lang, r.material, 'name')}</div>
                   {r.brand ? <div className="small muted">{r.brand}</div> : null}
                   <div className="tiny muted">
                     {d.unit}: {unitText(r.material, lang)}
-                    {r.min_qty > 1 ? ` · min ${lang === 'bn' ? toBnDigits(r.min_qty) : r.min_qty}` : ''}
+                    {r.min_qty > 1 ? ` · ${lang === 'bn' ? 'সর্বনিম্ন' : 'min'} ${lang === 'bn' ? toBnDigits(r.min_qty) : r.min_qty}` : ''}
                   </div>
                 </td>
                 <td>
-                  <a href={href(lang, `/provider/${r.provider.slug}`)}><b>{r.provider.name}</b></a>
-                  <div className="small">{r.provider.verified ? <span className="badge b-verified">✓ {d.verified}</span> : null}</div>
+                  <div className="seller-name">
+                    <a className="cell-title" href={href(lang, `/provider/${r.provider.slug}`)}>{r.provider.name}</a>
+                    {r.provider.verified ? <span className="badge b-verified">✓ {d.verified}</span> : null}
+                  </div>
                   <div className="tiny muted">{pick(lang, r.area || {}, 'name')}{r.area ? ', ' : ''}{pick(lang, r.district, 'name')}</div>
                 </td>
                 <td>
@@ -131,10 +140,10 @@ export function PriceTable({ rows, lang, showArea = false, rank = false, showTot
                 <td>
                   <div className="small num">{dateTime(r.updated_at, lang, true)}</div>
                 </td>
-                <td>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <td className="col-actions">
+                  <div className="row-actions">
                     <a className="btn sm" href={href(lang, `/provider/${r.provider.slug}`)}>{d.view_profile}</a>
-                    <a className="btn sm" href={`tel:${r.provider.phone || ''}`}>📞 {d.call}</a>
+                    <a className="icon-action" href={`tel:${r.provider.phone || ''}`} aria-label={d.call} title={d.call}><PhoneIcon /></a>
                   </div>
                 </td>
               </tr>
